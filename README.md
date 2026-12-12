@@ -7,7 +7,7 @@ ambientales adquiridas, aplicado a procesos agrícolas.
 **Arquitectura y Organización de Computadores — Grupo 4**
 
 - Del Pezo Rodríguez Julio José
-- Dave Javier Carvajal González
+- Dave Jairo Carvajal González
 - Byron Andrés Velecela Méndez
 - Mike Neiman Tomalá Tumbaco
 - Jean Pierre Correa Asencio
@@ -37,7 +37,7 @@ El proyecto separa el código en dos grandes bloques:
 | Módulo | Carpeta | Responsable | Descripción |
 |---|---|---|---|
 | Adquisición de datos | `backend/adquisicion/` | Del Pezo Rodríguez Julio José | Captura/simulación de variables ambientales (entrada). |
-| Procesamiento | `backend/procesamiento/` | Dave Javier Carvajal González | Interpreta y analiza los datos (umbrales, reglas, promedios). |
+| Procesamiento | `backend/procesamiento/` | Dave Jairo Carvajal González | Interpreta y analiza los datos (umbrales, reglas, promedios). |
 | Almacenamiento | `backend/almacenamiento/` | Byron Andrés Velecela Méndez | Guarda el histórico de variables en base de datos. |
 | Visualización | `frontend/visualizacion/` | Mike Neiman Tomalá Tumbaco | Interfaz donde se muestran variables en tiempo real e históricas. |
 | Alertas / análisis inteligente | `backend/alertas/` | Jean Pierre Correa Asencio | Detección de condiciones relevantes/anomalías y generación de alertas. |
