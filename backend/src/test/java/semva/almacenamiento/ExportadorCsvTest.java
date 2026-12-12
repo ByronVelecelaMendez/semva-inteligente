@@ -67,12 +67,26 @@ class ExportadorCsvTest {
 
         assertEquals(2, total);
         List<String> lineas = Files.readAllLines(archivo, StandardCharsets.UTF_8);
-        assertEquals("id_lectura,nodo,variable,unidad,valor,fecha_hora", lineas.get(0));
+        assertEquals("id_lectura,nodo,variable,unidad,valor,fecha_hora", lineas.get(0).replace("\uFEFF", ""));
         assertEquals(3, lineas.size());
         // ordenado por fecha-hora: primero la temperatura de las 08:00
         assertTrue(lineas.get(1).contains("Nodo 1,Temperatura,"));
         assertTrue(lineas.get(1).endsWith(",27.40,2026-12-14T08:00"));
         assertTrue(lineas.get(2).contains("Nodo 1,Humedad,%,70.50"));
+    }
+
+    @Test
+    void empiezaConBomYConservaElSimboloDeGrados() throws Exception {
+        lecturas.guardar(Lectura.nueva(1, 1, new BigDecimal("27.40"), T0));
+        Path archivo = carpeta.resolve("bom.csv");
+        exportador.exportar(T0, T0.plusDays(1), null, null, archivo);
+
+        byte[] bytes = Files.readAllBytes(archivo);
+        // los tres primeros bytes son la marca UTF-8 que Excel necesita
+        assertEquals((byte) 0xEF, bytes[0]);
+        assertEquals((byte) 0xBB, bytes[1]);
+        assertEquals((byte) 0xBF, bytes[2]);
+        assertTrue(new String(bytes, StandardCharsets.UTF_8).contains("Temperatura,\u00B0C,27.40"));
     }
 
     @Test
