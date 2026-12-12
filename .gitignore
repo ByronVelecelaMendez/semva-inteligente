@@ -28,3 +28,10 @@ Thumbs.db
 
 # Archivos exportados
 *.csv
+# Compilacion de Maven
+backend/target/
+# Configuracion con la contrasena de la base de datos
+backend/db.properties
+# Respaldos de la base de datos
+respaldos/
+# Archivos generados por el prototipo en Python

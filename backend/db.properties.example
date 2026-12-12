@@ -1,0 +1,5 @@
+# Copia este archivo como "db.properties" (sin .example) y escribe tus datos.
+# db.properties NO se sube a Git: contiene la contrasena.
+url=jdbc:postgresql://localhost:5432/semva
+usuario=semva
+clave=CAMBIA_ESTA_CLAVE
