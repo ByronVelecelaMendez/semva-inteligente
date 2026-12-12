@@ -12,10 +12,13 @@ import java.sql.SQLException;
 import java.time.LocalDateTime;
 
 /**
- * Exporta el historico de lecturas a un archivo CSV (UTF-8, separado por comas) para
- * abrirlo en una hoja de calculo. Columnas: id_lectura, nodo, variable, unidad, valor, fecha_hora.
+ * Exporta el historico de lecturas a un archivo CSV (UTF-8 con marca BOM, separado por comas)
+ * para abrirlo en una hoja de calculo. La marca BOM hace que Excel muestre bien tildes y simbolos como grados. Columnas: id_lectura, nodo, variable, unidad, valor, fecha_hora.
  */
 public class ExportadorCsv {
+
+    /** Marca de orden de bytes UTF-8: Excel la usa para reconocer la codificacion. */
+    static final char BOM = '\uFEFF';
 
     private final Conexion conexion;
 
@@ -50,6 +53,7 @@ public class ExportadorCsv {
             ps.setObject(4, idVariable, java.sql.Types.INTEGER);
             ps.setObject(5, idNodo, java.sql.Types.INTEGER);
             ps.setObject(6, idNodo, java.sql.Types.INTEGER);
+            out.write(BOM);
             out.write("id_lectura,nodo,variable,unidad,valor,fecha_hora\n");
             int total = 0;
             try (ResultSet rs = ps.executeQuery()) {
