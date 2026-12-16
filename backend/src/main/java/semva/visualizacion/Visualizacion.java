@@ -2,11 +2,13 @@ package semva.visualizacion;
 
 import semva.almacenamiento.BaseDatos;
 import semva.almacenamiento.Conexion;
+import semva.almacenamiento.UsuarioRepositorio;
+import semva.visualizacion.ui.Tema;
+import semva.visualizacion.ui.VentanaLogin;
 import semva.visualizacion.ui.VentanaPrincipal;
 
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
 
 /**
  * Programa principal del modulo de visualizacion: abre la ventana con el menu (registrar, umbral,
@@ -19,11 +21,7 @@ public final class Visualizacion {
     private Visualizacion() { }
 
     public static void main(String[] args) {
-        try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-        } catch (Exception e) {
-            // si no se puede, se usa el aspecto por defecto de Java
-        }
+        Tema.instalar();
         Conexion conexion;
         try {
             conexion = Conexion.desdeConfiguracion();
@@ -38,7 +36,13 @@ public final class Visualizacion {
             return;
         }
         Conexion c = conexion;
-        SwingUtilities.invokeLater(() ->
-                new VentanaPrincipal(new ServicioVisualizacion(c), new RegistroLectura(c)).setVisible(true));
+        SwingUtilities.invokeLater(() -> iniciarSesion(c));
+    }
+
+    /** Muestra el inicio de sesión; al entrar abre la ventana principal, y al cerrar sesión vuelve aquí. */
+    private static void iniciarSesion(Conexion c) {
+        new VentanaLogin(new UsuarioRepositorio(c), usuario ->
+                new VentanaPrincipal(new ServicioVisualizacion(c), new RegistroLectura(c), usuario,
+                        () -> iniciarSesion(c)).setVisible(true)).setVisible(true);
     }
 }

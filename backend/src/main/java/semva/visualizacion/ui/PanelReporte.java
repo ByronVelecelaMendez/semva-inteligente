@@ -11,11 +11,9 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
-import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Font;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -38,36 +36,41 @@ class PanelReporte extends Pantalla {
     private final JTable tabla = new JTable(modelo);
     private final JLabel encabezado = new JLabel(" ");
     private final JLabel totales = new JLabel(" ");
-    private final JButton exportar = new JButton("Exportar CSV");
+    private final JButton exportar = Tema.secundario("Exportar CSV");
     private ReporteR01 ultimo;
 
     PanelReporte(VentanaPrincipal ventana, ServicioVisualizacion servicio) {
         super(ventana, "Reporte", "Reporte R-01 · Resumen por variable en un período");
         this.servicio = servicio;
         filtros = new BarraFiltros(servicio, BarraFiltros.ModoVariable.NINGUNA);
-        JButton generar = new JButton("Generar reporte");
+        JButton generar = Tema.primario("Generar reporte");
         generar.addActionListener(e -> generar());
         exportar.addActionListener(e -> exportar());
         exportar.setEnabled(false);
-        filtros.agregar(generar);
-        filtros.agregar(exportar);
+        acciones.add(exportar);
+        acciones.add(generar);
 
-        tabla.setRowHeight(28);
-        tabla.setFillsViewportHeight(true);
-        DefaultTableCellRenderer derecha = new DefaultTableCellRenderer();
-        derecha.setHorizontalAlignment(SwingConstants.RIGHT);
+        Tema.estiloTabla(tabla);
+        DefaultTableCellRenderer derecha = Tema.celdaDerecha(false);
         for (int c = 2; c < COLUMNAS.length; c++) {
             tabla.getColumnModel().getColumn(c).setCellRenderer(derecha);
         }
-        encabezado.setFont(encabezado.getFont().deriveFont(Font.BOLD, 14f));
-        totales.setForeground(new Color(0x666666));
+        encabezado.setFont(Tema.fuente(Font.BOLD, 14f));
+        encabezado.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 2, 0, 0));
+        totales.setForeground(Tema.TEXTO_SUAVE);
+        totales.setFont(Tema.fuente(Font.PLAIN, 12f));
 
         JPanel arriba = new JPanel(new BorderLayout());
+        arriba.setOpaque(false);
         arriba.add(filtros, BorderLayout.NORTH);
         arriba.add(encabezado, BorderLayout.SOUTH);
-        JPanel centro = new JPanel(new BorderLayout(0, 6));
+        JPanel centro = new JPanel(new BorderLayout(0, 10));
+        centro.setOpaque(false);
         centro.add(arriba, BorderLayout.NORTH);
-        centro.add(new JScrollPane(tabla), BorderLayout.CENTER);
+        JScrollPane desplazamiento = new JScrollPane(tabla);
+        desplazamiento.setBorder(Tema.bordeTarjeta(0));
+        desplazamiento.getViewport().setBackground(Tema.BLANCO);
+        centro.add(desplazamiento, BorderLayout.CENTER);
         centro.add(totales, BorderLayout.SOUTH);
         add(centro, BorderLayout.CENTER);
     }

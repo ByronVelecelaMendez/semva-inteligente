@@ -1,19 +1,16 @@
 package semva.visualizacion.ui;
 
+import semva.modelo.Rol;
+import semva.modelo.Usuario;
 import semva.visualizacion.RegistroLectura;
 import semva.visualizacion.ServicioVisualizacion;
 
-import javax.swing.BorderFactory;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -32,9 +29,15 @@ public class VentanaPrincipal extends JFrame {
     private final JPanel contenido = new JPanel(cartas);
     private final JLabel estado = new JLabel(" ");
     private final Map<String, Pantalla> pantallas = new LinkedHashMap<>();
+    private final BarraLateral barra;
+    private final Usuario usuario;
+    private final Runnable alCerrarSesion;
 
-    public VentanaPrincipal(ServicioVisualizacion servicio, RegistroLectura registro) {
-        super("SEMVA Inteligente · Visualización");
+    public VentanaPrincipal(ServicioVisualizacion servicio, RegistroLectura registro, Usuario usuario,
+                            Runnable alCerrarSesion) {
+        super("SEMVA Inteligente");
+        this.usuario = usuario;
+        this.alCerrarSesion = alCerrarSesion;
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
@@ -42,7 +45,7 @@ public class VentanaPrincipal extends JFrame {
                 salir();
             }
         });
-        pantallas.put(MENU, new PanelInicio(this));
+        pantallas.put(MENU, new PanelInicio(this, servicio, usuario));
         pantallas.put(REGISTRAR, new PanelRegistrar(this, servicio, registro));
         pantallas.put(UMBRAL, new PanelUmbral(this, servicio));
         pantallas.put(CONSULTA, new PanelConsulta(this, servicio));
@@ -50,49 +53,28 @@ public class VentanaPrincipal extends JFrame {
         pantallas.put(DASHBOARD, new PanelDashboard(this, servicio));
         pantallas.forEach((nombre, p) -> contenido.add(p, nombre));
 
-        setJMenuBar(crearMenu());
-        estado.setBorder(BorderFactory.createEmptyBorder(4, 12, 4, 12));
-        estado.setForeground(new Color(0x666666));
+        contenido.setBackground(Tema.FONDO);
+        barra = new BarraLateral(usuario.rol(), this::mostrar);
+        add(new Encabezado(usuario, this::cerrarSesion), BorderLayout.NORTH);
+        add(barra, BorderLayout.WEST);
         add(contenido, BorderLayout.CENTER);
-        add(estado, BorderLayout.SOUTH);
-        setMinimumSize(new Dimension(1000, 680));
+        setIconImages(Tema.iconosVentana());
+        setMinimumSize(new Dimension(1280, 680));
         setSize(1240, 820);
         setLocationRelativeTo(null);
         mostrar(MENU);
     }
 
-    private JMenuBar crearMenu() {
-        JMenuBar barra = new JMenuBar();
-        JMenu archivo = new JMenu("Archivo");
-        archivo.add(item("Menú principal", () -> mostrar(MENU)));
-        archivo.addSeparator();
-        archivo.add(item("Salir", this::salir));
-        JMenu datos = new JMenu("Datos");
-        datos.add(item("Registrar lectura", () -> mostrar(REGISTRAR)));
-        datos.add(item("Configurar umbral", () -> mostrar(UMBRAL)));
-        JMenu ver = new JMenu("Consultas");
-        ver.add(item("Consultar lecturas (C-01)", () -> mostrar(CONSULTA)));
-        ver.add(item("Reporte (R-01)", () -> mostrar(REPORTE)));
-        ver.add(item("Dashboard (RD-01 a RD-05)", () -> mostrar(DASHBOARD)));
-        JMenu ayuda = new JMenu("Ayuda");
-        ayuda.add(item("Acerca de", () -> JOptionPane.showMessageDialog(this,
-                "SEMVA Inteligente · Grupo 4\nMódulo de visualización\nArquitectura y Organización de Computadores",
-                "Acerca de", JOptionPane.INFORMATION_MESSAGE)));
-        barra.add(archivo);
-        barra.add(datos);
-        barra.add(ver);
-        barra.add(ayuda);
-        return barra;
-    }
-
-    private static JMenuItem item(String texto, Runnable accion) {
-        JMenuItem i = new JMenuItem(texto);
-        i.addActionListener(e -> accion.run());
-        return i;
-    }
-
     void mostrar(String nombre) {
+        Rol rol = usuario.rol();
+        if ((REGISTRAR.equals(nombre) && !rol.puedeRegistrarLecturas())
+                || (UMBRAL.equals(nombre) && !rol.puedeConfigurarUmbrales())) {
+            JOptionPane.showMessageDialog(this, "Tu rol (" + rol.nombre() + ") no tiene permiso para esta opción.",
+                    "Sin permiso", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
         estado(" ");
+        barra.seleccionar(nombre);
         Pantalla p = pantallas.get(nombre);
         cartas.show(contenido, nombre);
         try {
@@ -105,6 +87,15 @@ public class VentanaPrincipal extends JFrame {
     /** Texto de la barra de estado (por ejemplo "120 lecturas en 35 ms"). */
     void estado(String texto) {
         estado.setText(texto);
+    }
+
+    void cerrarSesion() {
+        int r = JOptionPane.showConfirmDialog(this, "¿Desea cerrar la sesión de " + usuario.nombreUsuario() + "?",
+                "Cerrar sesión", JOptionPane.YES_NO_OPTION);
+        if (r == JOptionPane.YES_OPTION) {
+            dispose();
+            alCerrarSesion.run();
+        }
     }
 
     void salir() {

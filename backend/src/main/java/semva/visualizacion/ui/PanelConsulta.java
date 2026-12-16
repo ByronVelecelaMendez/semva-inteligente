@@ -13,12 +13,10 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
-import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -49,39 +47,39 @@ class PanelConsulta extends Pantalla {
     };
     private final JTable tabla = new JTable(modelo);
     private final JLabel resumen = new JLabel(" ");
-    private final JButton exportar = new JButton("Exportar CSV");
+    private final JButton exportar = Tema.secundario("Exportar CSV");
     private FiltroConsulta ultimoFiltro;
 
     PanelConsulta(VentanaPrincipal ventana, ServicioVisualizacion servicio) {
         super(ventana, "Consultar lecturas", "Pantalla C-01 · Lecturas guardadas por período, variable y nodo");
         this.servicio = servicio;
         filtros = new BarraFiltros(servicio, BarraFiltros.ModoVariable.OPCIONAL);
-        JButton consultar = new JButton("Consultar");
+        JButton consultar = Tema.primario("Consultar");
         consultar.addActionListener(e -> consultar());
         exportar.addActionListener(e -> exportar());
         exportar.setEnabled(false);
-        filtros.agregar(consultar);
-        filtros.agregar(exportar);
+        acciones.add(exportar);
+        acciones.add(consultar);
 
         tabla.setRowSorter(new TableRowSorter<>(modelo));
-        tabla.setRowHeight(24);
+        Tema.estiloTabla(tabla);
         tabla.setFillsViewportHeight(true);
         tabla.setAutoCreateRowSorter(true);
-        DefaultTableCellRenderer derecha = new DefaultTableCellRenderer() {
-            @Override
-            protected void setValue(Object valor) {
-                setText(valor == null ? "" : valor.toString().replace('.', ','));
-            }
-        };
-        derecha.setHorizontalAlignment(SwingConstants.RIGHT);
+        DefaultTableCellRenderer derecha = Tema.celdaDerecha(true);
         tabla.getColumnModel().getColumn(3).setCellRenderer(derecha);
-        tabla.getColumnModel().getColumn(0).setPreferredWidth(60);
+        tabla.getColumnModel().getColumn(0).setMaxWidth(90);
+        tabla.getColumnModel().getColumn(4).setMaxWidth(110);
         tabla.getColumnModel().getColumn(5).setPreferredWidth(160);
-        resumen.setForeground(new Color(0x666666));
+        resumen.setForeground(Tema.TEXTO_SUAVE);
+        resumen.setFont(Tema.fuente(java.awt.Font.PLAIN, 12f));
 
-        JPanel centro = new JPanel(new BorderLayout(0, 6));
+        JPanel centro = new JPanel(new BorderLayout(0, 10));
+        centro.setOpaque(false);
         centro.add(filtros, BorderLayout.NORTH);
-        centro.add(new JScrollPane(tabla), BorderLayout.CENTER);
+        JScrollPane desplazamiento = new JScrollPane(tabla);
+        desplazamiento.setBorder(Tema.bordeTarjeta(0));
+        desplazamiento.getViewport().setBackground(Tema.BLANCO);
+        centro.add(desplazamiento, BorderLayout.CENTER);
         centro.add(resumen, BorderLayout.SOUTH);
         add(centro, BorderLayout.CENTER);
     }
