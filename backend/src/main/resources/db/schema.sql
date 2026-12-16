@@ -47,6 +47,22 @@ CREATE TABLE IF NOT EXISTS alerta (
 );
 CREATE INDEX IF NOT EXISTS idx_alerta_fecha ON alerta (fecha_hora);
 
+-- Usuarios del sistema (inicio de sesion). La contrasena se guarda cifrada (PBKDF2 con sal), nunca en texto.
+CREATE TABLE IF NOT EXISTS usuario (
+    id_usuario      SERIAL PRIMARY KEY,
+    nombre_usuario  VARCHAR(30)  NOT NULL,
+    nombre_completo VARCHAR(80)  NOT NULL,
+    rol             VARCHAR(15)  NOT NULL CHECK (rol IN ('ADMINISTRADOR', 'TECNICO', 'CONSULTA')),
+    clave_hash      VARCHAR(200) NOT NULL,
+    activo          BOOLEAN      NOT NULL DEFAULT TRUE,
+    fecha_creacion  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_usuario_nombre ON usuario (lower(nombre_usuario));
+ALTER TABLE usuario ADD COLUMN IF NOT EXISTS cedula VARCHAR(10);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_usuario_cedula ON usuario (cedula) WHERE cedula IS NOT NULL;
+ALTER TABLE usuario ADD COLUMN IF NOT EXISTS correo VARCHAR(100);
+ALTER TABLE usuario ADD COLUMN IF NOT EXISTS area VARCHAR(60);
+
 -- Datos iniciales: tres variables y cinco nodos (documento de proyecto)
 INSERT INTO variable (nombre, unidad, rango_min, rango_max) VALUES
     ('Temperatura', '°C',  -10,    60),

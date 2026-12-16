@@ -4,14 +4,12 @@ import semva.modelo.Umbral;
 import semva.modelo.Variable;
 import semva.visualizacion.ServicioVisualizacion;
 
-import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -32,24 +30,32 @@ class PanelUmbral extends Pantalla {
     PanelUmbral(VentanaPrincipal ventana, ServicioVisualizacion servicio) {
         super(ventana, "Configurar umbral", "Valores mínimo y máximo normales; fuera de ellos se genera una alerta");
         this.servicio = servicio;
-        JPanel f = new JPanel(new GridBagLayout());
-        f.setBorder(BorderFactory.createEmptyBorder(24, 40, 0, 0));
+        JPanel f = Tema.tarjeta(new GridBagLayout(), 28);
         GridBagConstraints c = new GridBagConstraints();
-        c.insets = new Insets(6, 6, 6, 6);
+        c.insets = new Insets(8, 8, 8, 8);
         c.anchor = GridBagConstraints.WEST;
+        variable.setPreferredSize(new java.awt.Dimension(260, 32));
+        minimo.setPreferredSize(new java.awt.Dimension(260, 32));
+        maximo.setPreferredSize(new java.awt.Dimension(260, 32));
+        actual.setFont(Tema.fuente(java.awt.Font.BOLD, 14f));
         fila(f, c, 0, "Variable:", variable);
         fila(f, c, 1, "Umbral actual:", actual);
         fila(f, c, 2, "Nuevo mínimo:", minimo);
         fila(f, c, 3, "Nuevo máximo:", maximo);
-        JButton guardar = new JButton("Guardar umbral");
+        JButton guardar = Tema.primario("Guardar umbral");
         guardar.addActionListener(e -> guardar());
         c.gridx = 1;
         c.gridy = 4;
         f.add(guardar, c);
         c.gridy = 5;
         f.add(resultado, c);
-        JPanel envoltura = new JPanel(new BorderLayout());
-        envoltura.add(f, BorderLayout.NORTH);
+        JPanel envoltura = new JPanel(new GridBagLayout());
+        envoltura.setOpaque(false);
+        GridBagConstraints arriba = new GridBagConstraints();
+        arriba.anchor = GridBagConstraints.NORTH;
+        arriba.weighty = 1;
+        arriba.insets = new Insets(16, 0, 0, 0);
+        envoltura.add(f, arriba);
         add(envoltura, BorderLayout.CENTER);
         variable.addActionListener(e -> mostrarActual());
     }
@@ -57,7 +63,7 @@ class PanelUmbral extends Pantalla {
     private static void fila(JPanel p, GridBagConstraints c, int y, String texto, java.awt.Component campo) {
         c.gridx = 0;
         c.gridy = y;
-        p.add(new JLabel(texto), c);
+        p.add(Tema.etiquetaCampo(texto), c);
         c.gridx = 1;
         p.add(campo, c);
     }
@@ -115,7 +121,7 @@ class PanelUmbral extends Pantalla {
     }
 
     private void mostrar(boolean bien, String texto) {
-        resultado.setForeground(bien ? new Color(0x007a3d) : new Color(0xc62828));
+        resultado.setForeground(bien ? Tema.VERDE : Tema.ROJO);
         resultado.setText((bien ? "✔ " : "✖ ") + texto);
     }
 }

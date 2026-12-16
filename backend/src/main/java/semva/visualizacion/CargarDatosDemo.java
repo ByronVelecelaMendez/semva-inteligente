@@ -1,7 +1,6 @@
 package semva.visualizacion;
 
 import semva.adquisicion.SimuladorSensores;
-import semva.alertas.NotificadorAlertas;
 import semva.alertas.ServicioAlertas;
 import semva.almacenamiento.AlertaRepositorio;
 import semva.almacenamiento.BaseDatos;
@@ -14,8 +13,6 @@ import semva.modelo.Lectura;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.List;
-import java.util.Random;
 
 /**
  * Carga datos de ejemplo para ver los graficos sin esperar al ESP32: lecturas simuladas de los
@@ -64,7 +61,7 @@ public class CargarDatosDemo {
         // Notificador vacio: no se imprime cada alerta (son cientos)
         ServicioAlertas alertas = new ServicioAlertas(umbrales, new VariableRepositorio(conexion),
                 new AlertaRepositorio(conexion), resultado -> { });
-        SimuladorSensores simulador = new SimuladorSensores(nodos, 0.04, new Random(2026));
+        SimuladorSensores simulador = new SimuladorSensores(nodos, 0.04, new java.util.Random(2026));
 
         LocalDateTime fin = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES);
         LocalDateTime instante = fin.minusDays(dias);

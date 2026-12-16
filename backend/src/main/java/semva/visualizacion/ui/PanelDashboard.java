@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Dashboard: los cinco graficos RD-01 a RD-05 mas un resumen, para el periodo y filtros elegidos. */
+@SuppressWarnings("unchecked")
 class PanelDashboard extends Pantalla {
 
     private final ServicioVisualizacion servicio;
@@ -41,22 +42,24 @@ class PanelDashboard extends Pantalla {
     private final JLabel tituloHisto = titulo("RD-04 · Histograma");
 
     PanelDashboard(VentanaPrincipal ventana, ServicioVisualizacion servicio) {
-        super(ventana, "DASHBOARD", "Gráficos RD-01 a RD-05 del período elegido");
+        super(ventana, "Dashboard", "Gráficos RD-01 a RD-05 del período elegido");
         this.servicio = servicio;
         filtros = new BarraFiltros(servicio, BarraFiltros.ModoVariable.OBLIGATORIA);
-        JButton actualizar = new JButton("Actualizar gráficos");
+        JButton actualizar = Tema.primario("Actualizar gráficos");
         actualizar.addActionListener(e -> actualizar());
-        JPanel fila2 = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 8, 4));
-        fila2.add(new JLabel("Dispersión RD-05 · eje X:"));
-        fila2.add(ejeX);
-        fila2.add(new JLabel("eje Y:"));
-        fila2.add(ejeY);
-        fila2.add(actualizar);
-        JPanel controles = new JPanel(new GridLayout(2, 1));
+        ejeX.setPreferredSize(new java.awt.Dimension(150, 32));
+        ejeY.setPreferredSize(new java.awt.Dimension(150, 32));
+        JPanel fila2 = Tema.tarjeta(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 12, 0), 10);
+        fila2.add(BarraFiltros.campo("Dispersión RD-05 · eje X", ejeX));
+        fila2.add(BarraFiltros.campo("eje Y", ejeY));
+        fila2.add(BarraFiltros.campo(" ", actualizar));
+        JPanel controles = new JPanel(new GridLayout(2, 1, 0, 8));
+        controles.setOpaque(false);
         controles.add(filtros);
         controles.add(fila2);
 
-        JPanel rejilla = new JPanel(new GridLayout(2, 3, 10, 10));
+        JPanel rejilla = new JPanel(new GridLayout(2, 3, 12, 12));
+        rejilla.setOpaque(false);
         rejilla.add(tarjeta(tituloBarras, barras));
         rejilla.add(tarjeta(tituloLineas, lineas));
         rejilla.add(tarjeta(titulo("RD-03 · Alertas por variable"), circular));
@@ -65,40 +68,26 @@ class PanelDashboard extends Pantalla {
         resumen.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         rejilla.add(tarjeta(titulo("Resumen"), resumen));
 
-        JPanel centro = new JPanel(new BorderLayout(0, 6));
+        JPanel centro = new JPanel(new BorderLayout(0, 10));
+        centro.setOpaque(false);
         centro.add(controles, BorderLayout.NORTH);
         centro.add(rejilla, BorderLayout.CENTER);
         add(centro, BorderLayout.CENTER);
-        oscurecer(this);
-    }
-
-    /** Fondo negro y textos claros en toda la pantalla (los botones y combos conservan su aspecto). */
-    private static void oscurecer(java.awt.Container c) {
-        if (c instanceof JPanel p) {
-            p.setOpaque(true);
-            p.setBackground(Paleta.SUPERFICIE);
-        }
-        for (Component h : c.getComponents()) {
-            if (h instanceof JLabel l) {
-                l.setForeground(Paleta.TEXTO);
-            } else if (h instanceof java.awt.Container cc && !(h instanceof javax.swing.JComboBox)
-                    && !(h instanceof javax.swing.AbstractButton)) {
-                oscurecer(cc);
-            }
-        }
     }
 
     private static JLabel titulo(String texto) {
         JLabel l = new JLabel(texto);
-        l.setFont(l.getFont().deriveFont(Font.BOLD, 13f));
-        l.setBorder(BorderFactory.createEmptyBorder(8, 10, 0, 10));
+        l.setFont(Tema.fuente(Font.BOLD, 13f));
+        l.setForeground(Tema.TEXTO);
+        l.setBorder(BorderFactory.createEmptyBorder(10, 12, 0, 12));
         return l;
     }
 
     private static JPanel tarjeta(JLabel titulo, Component contenido) {
-        JPanel p = new JPanel(new BorderLayout());
-        p.setBackground(Paleta.SUPERFICIE);
-        p.setBorder(BorderFactory.createLineBorder(new Color(0x3A3A3A)));
+        JPanel p = Tema.tarjeta(new BorderLayout(), 0);
+        if (contenido instanceof javax.swing.JComponent jc) {
+            jc.setOpaque(false);
+        }
         p.add(titulo, BorderLayout.NORTH);
         p.add(contenido, BorderLayout.CENTER);
         return p;
@@ -200,7 +189,7 @@ class PanelDashboard extends Pantalla {
             nombresAlerta.add(nombre);
             cantidades.add(cantidad);
             int id = variables.stream().filter(v -> v.nombre().equals(nombre)).mapToInt(Variable::id).findFirst().orElse(1);
-            coloresAlerta.add(Paleta.serie(id));
+            coloresAlerta.add(Paleta.variable(id));
         });
         circular.setDatos(nombresAlerta, cantidades, coloresAlerta);
 
@@ -219,11 +208,7 @@ class PanelDashboard extends Pantalla {
         dispersion.setDatos(puntos, vx == null ? "X" : vx.nombre(), vx == null ? "" : vx.unidad(),
                 vy == null ? "Y" : vy.nombre(), vy == null ? "" : vy.unidad());
 
-        String texto = d.totalLecturas() == 0
-                ? "No hay lecturas en este período."
-                : d.totalLecturas() + " lecturas · " + d.totalAlertas() + " alertas · cargado en "
-                        + Math.round(d.milisegundos()) + " ms";
-        resumen.setText("<html><div style='padding:10px;width:300px'><b style='font-size:15px'>"
+        resumen.setText("<html><div style='padding:10px;width:300px;color:#333333'><b style='font-size:15px'>"
                 + d.totalLecturas() + "</b> lecturas<br><b style='font-size:15px'>" + d.totalAlertas()
                 + "</b> alertas<br><br>Período:<br>" + Fechas.texto(f.desde()) + " a " + Fechas.texto(f.hasta())
                 + "<br><br>Tiempo de carga: <b>" + Math.round(d.milisegundos()) + " ms</b></div></html>");

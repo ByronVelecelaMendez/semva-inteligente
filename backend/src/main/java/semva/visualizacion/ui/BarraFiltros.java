@@ -7,11 +7,11 @@ import semva.visualizacion.FiltroConsulta;
 import semva.visualizacion.ServicioVisualizacion;
 
 import javax.swing.JComboBox;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import java.awt.Component;
-import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -19,6 +19,7 @@ import java.util.List;
  * Barra con los filtros comunes: periodo (atajos o fechas escritas), variable y nodo.
  * Los atajos cuentan hacia atras desde la ultima lectura guardada, para que siempre haya datos.
  */
+@SuppressWarnings("unchecked")
 class BarraFiltros extends JPanel {
 
     enum ModoVariable { NINGUNA, OPCIONAL, OBLIGATORIA }
@@ -37,23 +38,28 @@ class BarraFiltros extends JPanel {
     private final JComboBox<Item<Integer>> variable = new JComboBox<>();
     private final JComboBox<Item<Integer>> nodo = new JComboBox<>();
     private boolean cambiandoAtajo;
+    private int columna;
 
     BarraFiltros(ServicioVisualizacion servicio, ModoVariable modoVariable) {
-        super(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        super(new GridBagLayout());
         this.servicio = servicio;
         this.modoVariable = modoVariable;
-        add(new JLabel("Período:"));
-        add(atajos);
-        add(new JLabel("Desde:"));
-        add(desde);
-        add(new JLabel("Hasta:"));
-        add(hasta);
+        setOpaque(false);
+        setBorder(Tema.bordeTarjeta(10));
+        atajos.setPreferredSize(new java.awt.Dimension(185, 32));
+        desde.setPreferredSize(new java.awt.Dimension(135, 32));
+        hasta.setPreferredSize(new java.awt.Dimension(135, 32));
+        variable.setPreferredSize(new java.awt.Dimension(150, 32));
+        nodo.setPreferredSize(new java.awt.Dimension(120, 32));
+        desde.setFont(Tema.fuente(java.awt.Font.PLAIN, 13f));
+        hasta.setFont(Tema.fuente(java.awt.Font.PLAIN, 13f));
+        poner(campo("Período", atajos), 1.0);
+        poner(campo("Desde", desde), 0);
+        poner(campo("Hasta", hasta), 0);
         if (modoVariable != ModoVariable.NINGUNA) {
-            add(new JLabel("Variable:"));
-            add(variable);
+            poner(campo("Variable", variable), 1.0);
         }
-        add(new JLabel("Nodo:"));
-        add(nodo);
+        poner(campo("Nodo", nodo), 1.0);
         desde.setToolTipText("Formato: aaaa-mm-dd o aaaa-mm-dd hh:mm");
         hasta.setToolTipText("Formato: aaaa-mm-dd o aaaa-mm-dd hh:mm");
         atajos.addActionListener(e -> aplicarAtajo());
@@ -69,9 +75,34 @@ class BarraFiltros extends JPanel {
         hasta.addKeyListener(alEscribir);
     }
 
-    /** Agrega un control (por ejemplo el boton de la accion) al final de la barra. */
-    void agregar(Component c) {
-        add(c);
+    @Override
+    protected void paintComponent(java.awt.Graphics g0) {
+        java.awt.Graphics2D g = (java.awt.Graphics2D) g0.create();
+        g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setColor(Tema.BLANCO);
+        g.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, Tema.RADIO, Tema.RADIO);
+        g.dispose();
+        super.paintComponent(g0);
+    }
+
+    /** Pone un campo en la fila; los pesos reparten el ancho disponible para que nada se corte. */
+    private void poner(JPanel campo, double peso) {
+        GridBagConstraints k = new GridBagConstraints();
+        k.gridx = columna++;
+        k.weightx = peso;
+        k.fill = GridBagConstraints.HORIZONTAL;
+        k.anchor = GridBagConstraints.NORTHWEST;
+        k.insets = new java.awt.Insets(0, 0, 0, 12);
+        add(campo, k);
+    }
+
+    /** Un campo con su etiqueta encima. */
+    static JPanel campo(String etiqueta, Component control) {
+        JPanel p = new JPanel(new java.awt.BorderLayout(0, 3));
+        p.setOpaque(false);
+        p.add(Tema.etiquetaCampo(etiqueta), java.awt.BorderLayout.NORTH);
+        p.add(control, java.awt.BorderLayout.CENTER);
+        return p;
     }
 
     /** Vuelve a leer variables, nodos y el periodo guardado desde la base de datos. */

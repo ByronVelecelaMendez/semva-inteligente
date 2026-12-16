@@ -23,6 +23,7 @@ public class BaseDatos {
         } catch (SQLException e) {
             throw new AlmacenamientoException("No se pudo crear el esquema de la base de datos: " + e.getMessage(), e);
         }
+        new UsuarioRepositorio(conexion).crearIniciales();
     }
 
     private String leerScript() {

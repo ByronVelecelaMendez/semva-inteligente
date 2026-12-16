@@ -2,7 +2,6 @@ package semva.visualizacion.ui;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
-import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.geom.Arc2D;
 import java.util.List;
@@ -40,7 +39,6 @@ class GraficoCircular extends GraficoBase {
 
     @Override
     protected void dibujar(Graphics2D g, int ancho, int alto) {
-        FontMetrics fm = g.getFontMetrics();
         int filas = valores.size();
         int altoLeyenda = filas * 18 + 6;
         int diametro = Math.max(40, Math.min(ancho - 40, alto - altoLeyenda - 24));

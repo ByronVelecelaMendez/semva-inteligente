@@ -1,34 +1,37 @@
 package semva.visualizacion.ui;
 
 import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Font;
 
-/** Pantalla con titulo y boton para volver al menu principal. El contenido va en el centro. */
+/** Pantalla con título y subtítulo (la navegación está en la barra lateral). El contenido va en el centro. */
 abstract class Pantalla extends JPanel {
 
+    /** Botones de acción de la pantalla (arriba a la derecha, junto al título). */
+    protected final JPanel acciones = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 0));
+
     protected final VentanaPrincipal ventana;
-    protected final JButton volver = new JButton("← Menú principal");
 
     Pantalla(VentanaPrincipal ventana, String titulo, String subtitulo) {
         this.ventana = ventana;
-        setLayout(new BorderLayout(0, 8));
-        setBorder(BorderFactory.createEmptyBorder(12, 16, 8, 16));
+        setLayout(new BorderLayout(0, 12));
+        setBackground(Tema.FONDO);
+        setBorder(BorderFactory.createEmptyBorder(16, 32, 12, 32));
         JPanel cabecera = new JPanel(new BorderLayout());
+        cabecera.setOpaque(false);
+        cabecera.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, Tema.BORDE),
+                BorderFactory.createEmptyBorder(0, 0, 10, 0)));
         JPanel textos = new JPanel(new BorderLayout());
-        JLabel t = new JLabel(titulo);
-        t.setFont(t.getFont().deriveFont(Font.BOLD, 20f));
-        JLabel s = new JLabel(subtitulo);
-        s.setForeground(new Color(0x666666));
-        textos.add(t, BorderLayout.NORTH);
-        textos.add(s, BorderLayout.SOUTH);
-        volver.addActionListener(e -> ventana.mostrar(VentanaPrincipal.MENU));
+        textos.setOpaque(false);
+        textos.add(Tema.titulo(titulo), BorderLayout.NORTH);
+        textos.add(Tema.subtitulo(subtitulo), BorderLayout.SOUTH);
+        acciones.setOpaque(false);
+        JPanel centro = new JPanel(new java.awt.GridBagLayout());
+        centro.setOpaque(false);
+        centro.add(acciones);
         cabecera.add(textos, BorderLayout.CENTER);
-        cabecera.add(volver, BorderLayout.EAST);
+        cabecera.add(centro, BorderLayout.EAST);
         add(cabecera, BorderLayout.NORTH);
     }
 
