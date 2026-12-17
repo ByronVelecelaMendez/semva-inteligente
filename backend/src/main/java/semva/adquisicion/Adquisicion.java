@@ -2,8 +2,8 @@ package semva.adquisicion;
 
 import semva.almacenamiento.BaseDatos;
 import semva.almacenamiento.Conexion;
-import semva.almacenamiento.LecturaRepositorio;
 import semva.modelo.Lectura;
+import semva.procesamiento.DestinoProcesamiento;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -27,8 +27,8 @@ import java.util.concurrent.CountDownLatch;
  *   memoria    Medicion del plan: memoria usada durante la recepcion continua
  *              de 100, 1.000 y 10.000 lecturas por HTTP.
  *
- * Con --guardar las lecturas se guardan en PostgreSQL (destino provisional hasta
- * que procesamiento este listo); sin el, solo se muestran por consola.
+ * Con --guardar cada lectura pasa por el modulo de procesamiento (valida, guarda en
+ * PostgreSQL y evalua las alertas); sin el, solo se muestran por consola.
  *
  * Ejemplos (desde la carpeta backend):
  *   mvn compile exec:java -Dexec.mainClass=semva.adquisicion.Adquisicion -Dexec.args="simulador --ciclos 5"
@@ -69,8 +69,8 @@ public class Adquisicion {
                 Thread.sleep(intervalo * 1000L);
             }
         }
-        if (destino instanceof DestinoAlmacenamiento d) {
-            System.out.println("Guardadas: " + d.guardadas() + ", duplicadas: " + d.duplicadas());
+        if (destino instanceof DestinoProcesamiento d) {
+            System.out.println("Procesadas: " + d.procesadas() + ", rechazadas: " + d.rechazadas());
         }
     }
 
@@ -143,8 +143,8 @@ public class Adquisicion {
         }
         Conexion conexion = Conexion.desdeConfiguracion();
         new BaseDatos(conexion).inicializar();
-        System.out.println("Guardando lecturas en " + conexion.getUrl());
-        return new DestinoAlmacenamiento(new LecturaRepositorio(conexion), true);
+        System.out.println("Procesando y guardando lecturas en " + conexion.getUrl());
+        return DestinoProcesamiento.conBaseDeDatos(conexion);
     }
 
     private static Map<String, String> opciones(String[] args) {

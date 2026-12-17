@@ -33,11 +33,11 @@ período no tiene datos, cada gráfico muestra un mensaje en vez de fallar.
 `LecturaRepositorio.consultar`, `AlertaRepositorio.contarPorVariable` y `listar`, `UmbralRepositorio`,
 `VariableRepositorio`, `ExportadorCsv`, `ServicioAlertas`. Solo lee, salvo registrar lectura y guardar umbral.
 
-## Piezas provisionales (reemplazar cuando se integren los módulos de Dave)
+## Piezas provisionales
 
 * `Calculos.java` calcula mínimo/máximo/promedio, conteos, serie por hora y frecuencias por intervalos. Son los
   algoritmos ALG-05 y ALG-06 de procesamiento; cuando estén en `develop`, `ServicioVisualizacion` debe llamarlos.
-* `RegistroLectura.java` valida y guarda la lectura manual. Debe reemplazarse por el algoritmo ALG-01.
+* `RegistroLectura.java` ya no valida por su cuenta: comprueba campos y nodo y entrega la lectura manual a `ProcesadorLecturas` (ALG-01).
 
 ## Supuestos (sin el Manual de Análisis y Diseño a la vista)
 
