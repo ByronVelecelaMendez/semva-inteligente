@@ -20,18 +20,16 @@ entrega al siguiente módulo en el **formato común**: `id_nodo`, `id_variable`,
 | `ServidorAdquisicion` | Recibe por HTTP (`POST /lecturas`) el JSON que envía el ESP32 y entrega cada lectura al destino. `GET /estado` muestra contadores. |
 | `LecturaJson` | Convierte el JSON del ESP32 al formato común (sin dependencias externas). Solo revisa la forma del mensaje; rango y duplicados los valida procesamiento (ALG-01). |
 | `DestinoLecturas` | Interfaz de entrega. **Procesamiento la implementa** para recibir las lecturas. |
-| `DestinoConsola` / `DestinoAlmacenamiento` | Destinos provisionales: mostrar por consola o guardar directo con `LecturaRepositorio` (fase 1 del plan). |
+| `DestinoConsola` / `DestinoAlmacenamiento` | Destinos de la fase 1: mostrar por consola o guardar directo con `LecturaRepositorio`. Con `--guardar` ya no se usa el segundo: se usa `DestinoProcesamiento`. |
+| `DestinoProcesamiento` (paquete `procesamiento`) | Entrega cada lectura a `ProcesadorLecturas` (valida, guarda y evalúa alertas) y cuenta procesadas y rechazadas. |
 | `MonitorMemoria` | Medición del plan: memoria usada durante la recepción continua. |
 | `Adquisicion` | Punto de entrada con los modos `simulador`, `servidor` y `memoria`. |
 
 ### Integración con procesamiento
 
-Cuando el módulo de procesamiento esté listo, solo se cambia el destino:
-
-```java
-DestinoLecturas destino = lectura -> procesador.procesar(lectura); // nombre real lo define procesamiento
-new ServidorAdquisicion(8080, destino).iniciar();
-```
+Con `--guardar`, `Adquisicion` entrega cada lectura a `DestinoProcesamiento`, que usa `ProcesadorLecturas`
+(ALG-01): valida la variable y el rango, guarda en PostgreSQL y evalúa las alertas. Las lecturas rechazadas se
+muestran por consola con su motivo.
 
 ## Ejecución (desde `backend/`)
 
